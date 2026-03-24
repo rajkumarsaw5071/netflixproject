@@ -1,0 +1,23 @@
+nohup: ignoring input
+ * Serving Flask app 'app'
+ * Debug mode: on
+[31m[1mWARNING: This is a development server. Do not use it in a production deployment. Use a production WSGI server instead.[0m
+ * Running on http://127.0.0.1:5001
+[33mPress CTRL+C to quit[0m
+ * Restarting with stat
+ * Debugger is active!
+ * Debugger PIN: 130-083-967
+127.0.0.1 - - [16/Mar/2026 00:31:24] "GET /movies HTTP/1.1" 200 -
+127.0.0.1 - - [16/Mar/2026 00:31:24] "GET /movies HTTP/1.1" 200 -
+127.0.0.1 - - [16/Mar/2026 00:31:24] "GET /recommend/Interstellar HTTP/1.1" 200 -
+127.0.0.1 - - [16/Mar/2026 00:31:24] "GET /recommend/Inception HTTP/1.1" 200 -
+127.0.0.1 - - [16/Mar/2026 00:31:24] "GET /recommend/The%20Dark%20Knight HTTP/1.1" 200 -
+127.0.0.1 - - [16/Mar/2026 00:31:24] "GET /recommend/Inception HTTP/1.1" 200 -
+127.0.0.1 - - [16/Mar/2026 00:31:24] "GET /recommend/Interstellar HTTP/1.1" 200 -
+127.0.0.1 - - [16/Mar/2026 00:31:24] "GET /recommend/The%20Dark%20Knight HTTP/1.1" 200 -
+127.0.0.1 - - [16/Mar/2026 00:31:52] "GET /trailer/Inception?id=27205 HTTP/1.1" 200 -
+127.0.0.1 - - [16/Mar/2026 00:32:42] "GET /trailer/Avatar?id=19995 HTTP/1.1" 200 -
+127.0.0.1 - - [16/Mar/2026 00:34:05] "GET /recommend/Avatar HTTP/1.1" 200 -
+127.0.0.1 - - [16/Mar/2026 00:34:25] "GET /recommend/Avatar HTTP/1.1" 200 -
+/usr/lib/python3.14/multiprocessing/resource_tracker.py:396: UserWarning: resource_tracker: There appear to be 1 leaked semaphore objects to clean up at shutdown: {'/loky-43425-ehet8cx4'}
+  warnings.warn(
