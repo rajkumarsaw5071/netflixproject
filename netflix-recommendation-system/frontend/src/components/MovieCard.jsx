@@ -21,8 +21,9 @@ const MovieCard = ({ movie, onClick, onPlay, index = 0 }) => {
     return (
         <motion.div
             className="movie-card"
-            initial={{ opacity: 0, y: 20 }}
-            animate={{ opacity: 1, y: 0 }}
+            initial={{ opacity: 0, scale: 0.9 }}
+            animate={{ opacity: 1, scale: 1 }}
+            whileHover={{ scale: 1.05, zIndex: 50 }}
             transition={{ duration: 0.3, delay: Math.min(index * 0.04, 0.5) }}
             onClick={handleCardClick}
         >
@@ -34,13 +35,13 @@ const MovieCard = ({ movie, onClick, onPlay, index = 0 }) => {
                     loading="lazy"
                     onError={(e) => { e.target.src = PLACEHOLDER(movie.title); }}
                 />
+                <div className="card-play-overlay">
+                    <button className="play-icon-btn" onClick={handlePlayClick}>▶</button>
+                </div>
             </div>
 
-            {/* Hover reveal panel */}
+            {/* Hover reveal panel - similar to Netflix preview */}
             <div className="movie-hover-panel">
-                <div className="hover-panel-title" title={movie.title}>
-                    {movie.title}
-                </div>
                 <div className="hover-panel-actions">
                     <button
                         className="hover-action-btn play"
@@ -51,17 +52,24 @@ const MovieCard = ({ movie, onClick, onPlay, index = 0 }) => {
                     </button>
                     <button className="hover-action-btn like" title="Like" onClick={(e) => e.stopPropagation()}>👍</button>
                     <button className="hover-action-btn add" title="Add to List" onClick={(e) => e.stopPropagation()}>＋</button>
+                    <button className="hover-action-btn more" title="More Info" onClick={handleCardClick}>⌄</button>
+                </div>
+                <div className="hover-panel-title">
+                    {movie.title}
                 </div>
                 <div className="hover-panel-meta">
                     <span className="hover-rating">
-                        {movie.rating ? `★ ${movie.rating}` : '★ 7.5'}
-                    </span>
-                    <span className="hover-genre">
-                        {movie.genre || 'Movie'}
+                        {movie.rating ? `★ ${Math.round(movie.rating * 10) / 10}` : '★ 7.5'}
                     </span>
                     <span className="hover-age-badge">
                         {movie.age || 'PG-13'}
                     </span>
+                    <span className="hover-year">
+                        {movie.release_date ? new Date(movie.release_date).getFullYear() : '2023'}
+                    </span>
+                </div>
+                <div className="hover-panel-genre">
+                    {movie.genre || 'Action • Sci-Fi • Drama'}
                 </div>
             </div>
         </motion.div>

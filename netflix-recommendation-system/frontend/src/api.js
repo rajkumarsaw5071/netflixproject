@@ -22,6 +22,26 @@ export const getRecommendations = async (movieTitle) => {
     }
 };
 
+export const fetchTrending = async () => {
+    try {
+        const response = await axios.get(`${API_BASE_URL}/trending`);
+        return response.data.movies;
+    } catch (error) {
+        console.error('Error fetching trending movies:', error);
+        return [];
+    }
+};
+
+export const searchMovies = async (query) => {
+    try {
+        const response = await axios.get(`${API_BASE_URL}/search?query=${encodeURIComponent(query)}`);
+        return response.data.movies;
+    } catch (error) {
+        console.error('Error searching movies:', error);
+        return [];
+    }
+};
+
 export const getTrailer = async (movieTitle, movieId = null) => {
     try {
         const url = movieId

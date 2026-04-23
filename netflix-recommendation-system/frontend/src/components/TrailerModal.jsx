@@ -28,15 +28,15 @@ const TrailerModal = ({ title, trailerData, onClose }) => {
                 initial={{ opacity: 0 }}
                 animate={{ opacity: 1 }}
                 exit={{ opacity: 0 }}
-                transition={{ duration: 0.25 }}
+                transition={{ duration: 0.3 }}
                 onClick={onClose}
             >
                 <motion.div
                     className="trailer-modal"
-                    initial={{ scale: 0.85, opacity: 0 }}
-                    animate={{ scale: 1, opacity: 1 }}
-                    exit={{ scale: 0.85, opacity: 0 }}
-                    transition={{ duration: 0.3, ease: [0.4, 0, 0.2, 1] }}
+                    initial={{ scale: 0.9, opacity: 0, y: 20 }}
+                    animate={{ scale: 1, opacity: 1, y: 0 }}
+                    exit={{ scale: 0.9, opacity: 0, y: 20 }}
+                    transition={{ type: "spring", damping: 25, stiffness: 300 }}
                     onClick={(e) => e.stopPropagation()}
                 >
                     {/* Header */}
@@ -44,12 +44,12 @@ const TrailerModal = ({ title, trailerData, onClose }) => {
                         <div className="trailer-title-row">
                             <span className="trailer-n-badge">N</span>
                             <h2 className="trailer-movie-title">{title}</h2>
-                            <span className="trailer-subtitle">{isFound ? 'Official Trailer' : 'Trailer Not Found'}</span>
+                            {isFound && <span className="trailer-subtitle">Official Trailer</span>}
                         </div>
                         <button
                             className="trailer-close-btn"
                             onClick={onClose}
-                            aria-label="Close trailer"
+                            aria-label="Close"
                         >
                             ✕
                         </button>
@@ -60,7 +60,7 @@ const TrailerModal = ({ title, trailerData, onClose }) => {
                         {isFound ? (
                             <iframe
                                 className="trailer-iframe"
-                                src={trailerData.embed_url}
+                                src={`${trailerData.embed_url}${trailerData.embed_url.includes('?') ? '&' : '?'}autoplay=1&mute=0`}
                                 title={`${title} Trailer`}
                                 frameBorder="0"
                                 allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
@@ -70,16 +70,16 @@ const TrailerModal = ({ title, trailerData, onClose }) => {
                             /* Fallback UI inside the modal */
                             <div className="trailer-fallback-content">
                                 <div className="fallback-icon">🎬</div>
-                                <h3>Trailer not found on TMDB</h3>
-                                <p>We couldn't get the official trailer for <strong>{title}</strong> right now, but you can still watch it on YouTube.</p>
+                                <h3>Trailer Not Found</h3>
+                                <p>We couldn't locate the official trailer for <strong>{title}</strong>. Try searching directly on YouTube.</p>
                                 <div className="fallback-actions">
                                     <a
-                                        href={trailerData.fallback_url}
+                                        href={trailerData.fallback_url || `https://www.youtube.com/results?search_query=${encodeURIComponent(title + ' trailer')}`}
                                         target="_blank"
                                         rel="noopener noreferrer"
                                         className="btn-fallback-yt"
                                     >
-                                        ▶ Watch on YouTube
+                                        ▶ Search on YouTube
                                     </a>
                                 </div>
                             </div>
@@ -88,18 +88,18 @@ const TrailerModal = ({ title, trailerData, onClose }) => {
 
                     {/* Footer actions */}
                     <div className="trailer-footer">
-                        {isFound ? (
-                            <a
-                                href={`https://www.youtube.com/watch?v=${trailerData.trailer_key}`}
-                                target="_blank"
-                                rel="noopener noreferrer"
-                                className="trailer-yt-link"
-                            >
-                                ▶ Watch on YouTube
-                            </a>
-                        ) : (
-                            <div /> /* Empty space if not found */
-                        )}
+                        <div className="footer-left">
+                            {isFound && (
+                                <a
+                                    href={`https://www.youtube.com/watch?v=${trailerData.trailer_key}`}
+                                    target="_blank"
+                                    rel="noopener noreferrer"
+                                    className="trailer-yt-link"
+                                >
+                                    View on YouTube
+                                </a>
+                            )}
+                        </div>
                         <button className="trailer-footer-close" onClick={onClose}>
                             Close
                         </button>

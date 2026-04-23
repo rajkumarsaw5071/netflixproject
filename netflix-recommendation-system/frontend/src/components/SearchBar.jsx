@@ -8,17 +8,27 @@ const SearchBar = ({ movies, onSearch, navMode = false }) => {
     const inputRef = useRef(null);
 
     useEffect(() => {
-        if (query.trim()) {
-            const filtered = movies
-                .filter(m => m.toLowerCase().includes(query.toLowerCase()))
-                .slice(0, 7);
-            setSuggestions(filtered);
-            setShowSuggestions(true);
-        } else {
-            setSuggestions([]);
-            setShowSuggestions(false);
-        }
-    }, [query, movies]);
+        const delayDebounceFn = setTimeout(() => {
+            if (query.trim()) {
+                // If we have an onSearch prop, call it for dynamic results
+                onSearch(query);
+
+                // Also update local suggestions for the dropdown
+                const filtered = movies
+                    .filter(m => typeof m === 'string' && m.toLowerCase().includes(query.toLowerCase()))
+                    .slice(0, 7);
+                setSuggestions(filtered);
+                setShowSuggestions(true);
+            } else {
+                // When query is cleared, call onSearch with empty string to restore UI
+                onSearch('');
+                setSuggestions([]);
+                setShowSuggestions(false);
+            }
+        }, 500);
+
+        return () => clearTimeout(delayDebounceFn);
+    }, [query, movies, onSearch]);
 
     const handleSelect = (movie) => {
         setQuery(movie);

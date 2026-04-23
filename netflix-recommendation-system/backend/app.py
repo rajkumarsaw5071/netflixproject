@@ -111,6 +111,61 @@ def recommend_movies(movie_name):
     except Exception as e:
         return jsonify({"error": str(e)}), 500
 
+@app.route('/trending', methods=['GET'])
+def get_trending():
+    """Fetch weekly trending movies from TMDB."""
+    try:
+        url = f"https://api.themoviedb.org/3/trending/movie/week?api_key={TMDB_API_KEY}"
+        response = session.get(url, timeout=10)
+        if response.status_code == 200:
+            data = response.json()
+            movies = []
+            for m in data.get('results', []):
+                movies.append({
+                    "id": m['id'],
+                    "title": m.get('title') or m.get('name'),
+                    "poster": f"https://image.tmdb.org/t/p/w500{m.get('poster_path')}" if m.get('poster_path') else None,
+                    "rating": m.get('vote_average'),
+                    "release_date": m.get('release_date') or m.get('first_air_date'),
+                    "backdrop": f"https://image.tmdb.org/t/p/original{m.get('backdrop_path')}" if m.get('backdrop_path') else None,
+                    "overview": m.get('overview')
+                })
+            return jsonify({"movies": movies})
+        return jsonify({"error": "Failed to fetch trending movies"}), response.status_code
+    except Exception as e:
+        print(f"Error fetching trending: {e}")
+        # Return empty list instead of 500 to keep UI stable
+        return jsonify({"movies": [], "error": "TMDB unreachable", "details": str(e)}), 200
+
+@app.route('/search', methods=['GET'])
+def search_movies():
+    """Search for movies on TMDB."""
+    query = request.args.get('query')
+    if not query:
+        return jsonify({"movies": []})
+    try:
+        url = f"https://api.themoviedb.org/3/search/movie?api_key={TMDB_API_KEY}&query={requests.utils.quote(query)}"
+        response = session.get(url, timeout=10)
+        if response.status_code == 200:
+            data = response.json()
+            movies = []
+            for m in data.get('results', []):
+                movies.append({
+                    "id": m['id'],
+                    "title": m.get('title'),
+                    "poster": f"https://image.tmdb.org/t/p/w500{m.get('poster_path')}" if m.get('poster_path') else None,
+                    "rating": m.get('vote_average'),
+                    "release_date": m.get('release_date'),
+                    "backdrop": f"https://image.tmdb.org/t/p/original{m.get('backdrop_path')}" if m.get('backdrop_path') else None,
+                    "overview": m.get('overview')
+                })
+            return jsonify({"movies": movies})
+        return jsonify({"error": "Failed to search movies"}), response.status_code
+    except Exception as e:
+        print(f"Search error: {e}")
+        # Return empty list instead of 500 to keep UI stable
+        return jsonify({"movies": [], "error": "TMDB unreachable", "details": str(e)}), 200
+
 @app.route('/trailer/<path:movie_name>', methods=['GET'])
 def get_trailer(movie_name):
     """Fetch a YouTube trailer key for a movie via TMDB. Falls back to YouTube search."""

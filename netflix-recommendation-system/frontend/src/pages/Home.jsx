@@ -2,7 +2,7 @@ import React, { useState, useEffect, useRef } from 'react';
 import SearchBar from '../components/SearchBar';
 import RecommendationList from '../components/RecommendationList';
 import TrailerModal from '../components/TrailerModal';
-import { fetchMovies, getRecommendations, getTrailer } from '../api';
+import { fetchMovies, getRecommendations, getTrailer, fetchTrending, searchMovies } from '../api';
 
 // Curated featured movies for the hero section (rotate randomly)
 const FEATURED_MOVIES = [
@@ -48,9 +48,12 @@ const ROW_SECTIONS = [
 const Home = () => {
     const [allMovies, setAllMovies] = useState([]);
     const [recommendations, setRecommendations] = useState([]);
+    const [trendingMovies, setTrendingMovies] = useState([]);
+    const [searchResults, setSearchResults] = useState([]);
     const [rowData, setRowData] = useState({});
     const [loading, setLoading] = useState(false);
     const [searchQuery, setSearchQuery] = useState('');
+    const [isSearching, setIsSearching] = useState(false);
     const [isScrolled, setIsScrolled] = useState(false);
     const [featuredIdx, setFeaturedIdx] = useState(0);
 
@@ -64,16 +67,27 @@ const Home = () => {
 
     useEffect(() => {
         const loadInitialData = async () => {
-            const movies = await fetchMovies();
-            setAllMovies(movies);
+            setLoading(true);
+            try {
+                const [movies, trending] = await Promise.all([
+                    fetchMovies(),
+                    fetchTrending()
+                ]);
+                setAllMovies(movies);
+                setTrendingMovies(trending);
 
-            // Load all row sections in parallel
-            const results = await Promise.all(
-                ROW_SECTIONS.map(s => getRecommendations(s.searchQuery))
-            );
-            const data = {};
-            ROW_SECTIONS.forEach((s, i) => { data[s.id] = results[i]; });
-            setRowData(data);
+                // Load all row sections in parallel
+                const results = await Promise.all(
+                    ROW_SECTIONS.map(s => getRecommendations(s.searchQuery))
+                );
+                const data = {};
+                ROW_SECTIONS.forEach((s, i) => { data[s.id] = results[i]; });
+                setRowData(data);
+            } catch (err) {
+                console.error("Error loading initial data:", err);
+            } finally {
+                setLoading(false);
+            }
         };
         loadInitialData();
 
@@ -92,12 +106,23 @@ const Home = () => {
 
     // ── Handlers ───────────────────────────────────────────────
     const handleSearch = async (title) => {
-        if (!title) return;
+        if (!title) {
+            setIsSearching(false);
+            setSearchQuery('');
+            setSearchResults([]);
+            return;
+        }
         setLoading(true);
+        setIsSearching(true);
         setSearchQuery(title);
-        const results = await getRecommendations(title);
-        setRecommendations(results);
-        setLoading(false);
+        try {
+            const results = await searchMovies(title);
+            setSearchResults(results);
+        } catch (err) {
+            console.error("Search error:", err);
+        } finally {
+            setLoading(false);
+        }
         window.scrollTo({ top: window.innerHeight * 0.85, behavior: 'smooth' });
     };
 
@@ -194,28 +219,47 @@ const Home = () => {
 
             {/* ── Main Content ─────────────────────────────────────── */}
             <main className="movie-section">
-                {/* Search results */}
-                {(loading || recommendations.length > 0) && (
-                    <RecommendationList
-                        title={`🔍 Results for "${searchQuery}"`}
-                        movies={recommendations}
-                        onMovieClick={handleSearch}
-                        onPlay={handlePlay}
-                        loading={loading}
-                    />
-                )}
+                {isSearching ? (
+                    /* Search results view */
+                    loading ? (
+                        <div className="loading-overlay">
+                            <div className="netflix-spinner"></div>
+                            <p className="loading-text">Searching Netflix...</p>
+                        </div>
+                    ) : (
+                        <RecommendationList
+                            title={`🔍 Results for "${searchQuery}"`}
+                            movies={searchResults}
+                            onMovieClick={handleSearch}
+                            onPlay={handlePlay}
+                            loading={false}
+                        />
+                    )
+                ) : (
+                    /* Dashboard view */
+                    <>
+                        {/* Trending Row - Primary Focus */}
+                        <RecommendationList
+                            title="🔥 Weekly Trending"
+                            movies={trendingMovies}
+                            onMovieClick={handleSearch}
+                            onPlay={handlePlay}
+                            loading={loading && trendingMovies.length === 0}
+                        />
 
-                {/* Dynamic row sections */}
-                {ROW_SECTIONS.map(section => (
-                    <RecommendationList
-                        key={section.id}
-                        title={section.label}
-                        movies={rowData[section.id] || []}
-                        onMovieClick={handleSearch}
-                        onPlay={handlePlay}
-                        loading={!rowData[section.id]}
-                    />
-                ))}
+                        {/* Static categories */}
+                        {ROW_SECTIONS.map(section => (
+                            <RecommendationList
+                                key={section.id}
+                                title={section.label}
+                                movies={rowData[section.id] || []}
+                                onMovieClick={handleSearch}
+                                onPlay={handlePlay}
+                                loading={!rowData[section.id]}
+                            />
+                        ))}
+                    </>
+                )}
             </main>
 
             {/* ── Trailer Modal ─────────────────────────────────────── */}
